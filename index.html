@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Love Secret — رسالة محمية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg1:#fff0f4;--bg2:#ffe7ef;--card:#ffffff;--accent:#ff5e99;--muted:#7b6f7a}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:'Cairo',sans-serif;direction:rtl}
+  body{display:flex;align-items:center;justify-content:center;background:radial-gradient(1200px 600px at 10% 10%, #fff6fb 0%, transparent 10%),linear-gradient(180deg,var(--bg1),var(--bg2));padding:20px}
+  .wrap{width:100%;max-width:520px}
+  .card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,0.08);position:relative;overflow:hidden}
+  h1{margin:0 0 12px;text-align:center;font-size:20px;color:var(--accent)}
+  .small{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+  label{display:block;margin-top:8px;color:#444;font-weight:600}
+  textarea,input{width:100%;padding:12px;border-radius:10px;border:1px solid #f0e7ec;font-size:15px;margin-top:6px;font-family:inherit}
+  textarea{min-height:110px;resize:vertical}
+  .row{display:flex;gap:10px;margin-top:12px}
+  .btn{flex:1;padding:10px 12px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+  .secondary{background:#fff;border:1px solid #f0e7ec;color:#333}
+  .linkbox{margin-top:12px;padding:10px;border-radius:10px;background:#fff3f7;border:1px dashed #ffd7e6;word-break:break-all}
+  .center{display:flex;align-items:center;justify-content:center;gap:8px}
+  #unlockView{display:none}
+  .rose-wrap{height:180px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  .rose{width:120px;height:120px;transform-origin:center;opacity:0;transform:scale(0.6)}
+  .rose.open { animation: blossom 900ms cubic-bezier(.2,.8,.2,1) forwards; pointer-events:auto; cursor:pointer }
+  @keyframes blossom{0%{opacity:0; transform:scale(0.6) rotate(-6deg)}60%{opacity:1; transform:scale(1.06) rotate(3deg)}100%{opacity:1; transform:scale(1) rotate(0deg)}}
+  .message-modal{display:none;margin-top:16px;border-radius:14px;padding:18px;background:linear-gradient(180deg,#fff 0%, #fff 100%);box-shadow:0 10px 30px rgba(255,94,153,0.08);text-align:center}
+  .message-text{white-space:pre-wrap;font-size:17px;color:#3b2b35}
+  .fancy{font-size:13px;color:#8b6c74;margin-top:8px}
+  .phone-sides{position:absolute;inset:0;pointer-events:none;border-radius:18px;box-shadow:inset 20px 0 50px rgba(0,0,0,0.03), inset -20px 0 50px rgba(0,0,0,0.03);z-index:-1}
+  .hidden{display:none}
+  a.copy{display:inline-block;margin-top:8px;background:#fff;border:1px solid #ffdce6;padding:6px 12px;border-radius:8px;color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="mainCard">
+      <div id="createView">
+        <h1>Make a sweet secret — أنشيء رسالة رومانسية</h1>
+        <label>Write your message / اكتب رسالتك</label>
+        <textarea id="message" placeholder="مثال: بحبك من قلبي... / I adore you..."></textarea>
+        <label>Choose a password / اختَر كلمة السر</label>
+        <input id="password" type="password" placeholder="مثلا: rose2025" />
+        <div class="row">
+          <button class="btn" id="createBtn">Create Link — اصنع رابط</button>
+          <button class="secondary" id="previewBtn">Preview — معاينة</button>
+        </div>
+        <div id="created" class="hidden">
+          <div class="small">Share this link (anyone with it can open after entering the password):</div>
+          <div id="shareLink" class="linkbox"></div>
+          <div class="center" style="margin-top:8px">
+            <a id="copyBtn" class="copy" href="#">Copy link / انسخ الرابط</a>
+            <button class="secondary" id="openNow">Open now — افتح الآن</button>
+          </div>
+        </div>
+        <div id="previewCard" class="message-modal hidden">
+          <div class="message-text" id="previewText"></div>
+          <div class="fancy">This is preview — هذه معاينة</div>
+        </div>
+        <div class="small">No server required — التشفير يتم في المتصفح. Do not store very sensitive secrets here.</div>
+      </div>
+
+      <div id="unlockView">
+        <h1>🔐 Enter password to unlock / ادخل كلمة السر لعرض الرسالة</h1>
+        <div class="rose-wrap">
+          <!-- simple rose SVG -->
+          <svg class="rose" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" id="roseSvg">
+            <defs><radialGradient id="g" cx="50%" cy="30%"><stop offset="0%" stop-color="#fff" stop-opacity="0.6"/><stop offset="100%" stop-color="#ff3b7a" stop-opacity="1"/></radialGradient></defs>
+            <g transform="translate(0,0)"><circle cx="32" cy="32" r="28" fill="url(#g)" opacity="0.05"/><g id="petals" transform="translate(32,28)"><path d="M0,-6 C6,-14 18,-10 14,-2 C18,4 6,8 0,6 C-6,8 -18,4 -14,-2 C-18,-10 -6,-14 0,-6 Z" fill="#ff7aa8"/><path d="M0,-4 C4,-9 12,-7 10,-1 C12,3 4,6 0,5 C-4,6 -12,3 -10,-1 C-12,-7 -4,-9 0,-4 Z" fill="#ff5e99" transform="rotate(20)"/><circle r="4" fill="#fff3f6" transform="translate(0,-2)"/></g><rect x="-2" y="0" width="4" height="22" rx="2" fill="#2d6a4f" transform="translate(0,2)"/></g>
+          </svg>
+        </div>
+
+        <div style="text-align:center;margin-top:6px">
+          <input id="unlockPass" type="password" placeholder="Enter password / اكتب كلمة السر" style="width:70%;padding:10px;border-radius:8px;border:1px solid #f0e7ec" />
+          <div class="row" style="justify-content:center;margin-top:10px">
+            <button class="btn" id="unlockBtn">Unlock — افتح</button>
+            <button class="secondary" id="backBtn">Back / رجوع</button>
+          </div>
+        </div>
+
+        <div id="bad" class="hidden" style="margin-top:12px;color:#c04">Wrong password / كلمة سر خطأ</div>
+
+        <div id="revealed" class="message-modal hidden">
+          <div class="message-text" id="revealedText"></div>
+          <div class="fancy">Share love 💖 — شارك الحب</div>
+        </div>
+      </div>
+
+      <div class="phone-sides" aria-hidden="true"></div>
+    </div>
+  </div>
+
+<script>
+console.log('Love Secret script starting...');
+
+function bufToB64(buf){
+  try{
+    return btoa(String.fromCharCode(...new Uint8Array(buf)));
+  }catch(e){
+    console.error('bufToB64 error:', e);
+    // fallback chunked
+    const bytes = new Uint8Array(buf);
+    let CHUNK = 0x8000;
+    let index = 0;
+    let result = '';
+    while(index < bytes.length){
+      let slice = bytes.subarray(index, Math.min(index + CHUNK, bytes.length));
+      result += String.fromCharCode.apply(null, slice);
+      index += CHUNK;
+    }
+    return btoa(result);
+  }
+}
+
+function b64ToUint8(b64){
+  try{
+    const binary = atob(b64);
+    const arr = new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++) arr[i]=binary.charCodeAt(i);
+    return arr;
+  }catch(e){
+    console.error('b64ToUint8 error:', e);
+    return null;
+  }
+}
+
+async function deriveKey(password, salt){
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(password), {name:'PBKDF2'}, false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:150000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+
+async function encryptMessage(password, message){
+  const enc = new TextEncoder();
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(password, salt);
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(message));
+  const combined = new Uint8Array(salt.byteLength + iv.byteLength + ct.byteLength);
+  combined.set(salt, 0); combined.set(iv, salt.byteLength); combined.set(new Uint8Array(ct), salt.byteLength + iv.byteLength);
+  return bufToB64(combined.buffer);
+}
+
+async function decryptMessage(password, b64){
+  try{
+    const dataArr = b64ToUint8(b64);
+    if(!dataArr) throw new Error('Invalid base64 data');
+    const salt = dataArr.slice(0,16);
+    const iv = dataArr.slice(16,28);
+    const ct = dataArr.slice(28);
+    const key = await deriveKey(password, salt);
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, ct);
+    return new TextDecoder().decode(pt);
+  }catch(e){
+    console.error('decryptMessage error:', e);
+    return null;
+  }
+}
+
+/* UI elements (null-safe) */
+const get = id => document.getElementById(id) || null;
+const createView = get('createView');
+const unlockView = get('unlockView');
+const createBtn = get('createBtn');
+const previewBtn = get('previewBtn');
+const createdDiv = get('created');
+const shareLink = get('shareLink');
+const copyBtn = get('copyBtn');
+const openNow = get('openNow');
+const previewCard = get('previewCard');
+const previewText = get('previewText');
+
+const unlockBtn = get('unlockBtn');
+const backBtn = get('backBtn');
+const bad = get('bad');
+const revealed = get('revealed');
+const revealedText = get('revealedText');
+const roseSvg = get('roseSvg');
+
+if(createBtn){
+  createBtn.addEventListener('click', async ()=>{
+    const msgEl = get('message');
+    const passEl = get('password');
+    const msg = msgEl ? msgEl.value.trim() : '';
+    const pass = passEl ? passEl.value : '';
+    if(!msg || !pass){ alert('Type message and password — اكتب الرسالة وكلمة السر'); return; }
+    createBtn.disabled = true; createBtn.textContent='Creating...';
+    try{
+      const payload = await encryptMessage(pass, msg);
+      const url = location.origin + location.pathname + '#msg=' + payload;
+      if(shareLink) shareLink.innerHTML = `<a href="${url}">${url}</a>`;
+      if(createdDiv) createdDiv.classList.remove('hidden');
+    }catch(e){ console.error('create error', e); alert('Error creating link'); }
+    createBtn.disabled=false; createBtn.textContent='Create Link — اصنع رابط';
+  });
+}
+
+if(copyBtn){
+  copyBtn.addEventListener('click',(e)=>{ e.preventDefault(); const t = shareLink ? shareLink.textContent : ''; navigator.clipboard.writeText(t).then(()=>{ copyBtn.textContent='Copied!'; setTimeout(()=>copyBtn.textContent='Copy link / انسخ الرابط',1200) }).catch(err=>{console.error('copy failed',err); alert('Copy failed')}) });
+}
+if(openNow){
+  openNow.addEventListener('click', ()=>{ const a = shareLink ? shareLink.querySelector('a') : null; if(a) window.open(a.href,'_blank'); });
+}
+if(previewBtn){
+  previewBtn.addEventListener('click', ()=>{ const msgEl = get('message'); const msg = msgEl ? msgEl.value : ''; if(!msg){alert('Write message for preview — اكتب الرسالة للمعاينة'); return;} if(previewText) previewText.textContent = msg; if(previewCard) previewCard.classList.remove('hidden'); previewCard && previewCard.scrollIntoView({behavior:'smooth', block:'center'}); });
+}
+
+/* If there's a message hash => show unlock view */
+window.addEventListener('load', ()=>{
+  try{
+    const hash = location.hash.replace('#','');
+    console.log('location.hash=', hash);
+    if(hash.startsWith('msg=')){
+      if(createView) createView.style.display='none';
+      if(unlockView) unlockView.style.display='block';
+      if(unlockBtn){
+        unlockBtn.addEventListener('click', async ()=>{
+          if(bad) bad.classList.add('hidden');
+          const passEl = get('unlockPass');
+          const pass = passEl ? passEl.value : '';
+          if(!pass) return alert('Enter password — اكتب كلمة السر');
+          unlockBtn.disabled=true; unlockBtn.textContent='Unlocking...';
+          const payload = hash.slice(4);
+          const txt = await decryptMessage(pass, payload);
+          if(!txt){ if(bad) bad.classList.remove('hidden'); unlockBtn.disabled=false; unlockBtn.textContent='Unlock — افتح'; return; }
+          // success: play rose animation then reveal message
+          if(roseSvg) roseSvg.classList.add('open');
+          if(roseSvg) roseSvg.addEventListener('click', ()=> showMessage(txt));
+          setTimeout(()=> showMessage(txt), 1100);
+        });
+      }else{
+        console.warn('unlockBtn not found');
+      }
+      if(backBtn) backBtn.addEventListener('click', ()=>{ location.hash=''; location.reload(); });
+    }
+  }catch(e){ console.error('load handler error', e); }
+});
+
+function showMessage(text){
+  if(revealedText) revealedText.textContent = text;
+  if(revealed) revealed.classList.remove('hidden');
+  revealed && revealed.scrollIntoView({behavior:'smooth', block:'center'});
+  console.log('message shown');
+}
+</script>
+</body>
+</html>
